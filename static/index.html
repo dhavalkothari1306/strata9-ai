@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRATA-9 — AI Mine-Rescue &amp; Inference Simulator</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>STRATA-9 <span class="badge">AI Experiential Lab</span></h1>
+      <p class="subtitle">Autonomous Mine-Rescue Drone — Modules 1–5 (Agents, Search, GA, Propositional/FOL Logic &amp; Bayes)</p>
+    </div>
+    <div class="status-pills">
+      <span id="pill-status" class="pill">ACTIVE</span>
+      <span id="pill-rescued" class="pill">Miners: 0/0</span>
+      <span id="pill-cost" class="pill">Cost: 0</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel left-panel">
+      <div class="controls-grid">
+        <label>Scenario
+          <select id="sel-scenario">
+            <option value="classic_rescue">Classic Rescue (6x6)</option>
+            <option value="ambiguous_junction">Ambiguous Junction (Bayes Demo)</option>
+            <option value="multi_miner_ga">Multi-Miner Cavern (7x7 GA)</option>
+            <option value="random">Random Cavern</option>
+          </select>
+        </label>
+        <label>Agent (Mod 1.7)
+          <select id="sel-agent">
+            <option value="utility_based">Utility-Based (Logic+Bayes+A*)</option>
+            <option value="goal_based">Goal-Based (Logic+Search)</option>
+            <option value="model_based">Model-Based Reflex</option>
+            <option value="simple_reflex">Simple Reflex</option>
+          </select>
+        </label>
+        <label>Search (Mod 2 &amp; 3)
+          <select id="sel-search">
+            <option value="astar">A* Search</option>
+            <option value="ucs">Uniform Cost (UCS)</option>
+            <option value="greedy_bfs">Greedy Best-First</option>
+            <option value="bfs">Breadth-First (BFS)</option>
+            <option value="dfs">Depth-First (DFS)</option>
+            <option value="dls">Depth-Limited (DLS)</option>
+            <option value="iddfs">Iterative Deepening (IDDFS)</option>
+          </select>
+        </label>
+        <label>Heuristic (Mod 3.1)
+          <select id="sel-heuristic">
+            <option value="manhattan">Manhattan</option>
+            <option value="euclidean">Euclidean</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="action-bar">
+        <button id="btn-step" class="btn primary">Step</button>
+        <button id="btn-run" class="btn accent">Auto Run</button>
+        <button id="btn-reset" class="btn">Reset</button>
+        <label class="toggle"><input type="checkbox" id="chk-fog" checked /> Fog of War</label>
+        <label class="toggle"><input type="checkbox" id="chk-stochastic" /> Stochastic Sensors</label>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="cavern-canvas" width="520" height="520"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="swatch drone"></i> Drone</span>
+        <span><i class="swatch miner"></i> Miner</span>
+        <span><i class="swatch safe"></i> Proved Safe</span>
+        <span><i class="swatch collapse"></i> Collapse</span>
+        <span><i class="swatch gas"></i> Gas Leak</span>
+        <span><i class="swatch rubble"></i> Rubble (3)</span>
+        <span><i class="swatch flooded"></i> Flooded (5)</span>
+      </div>
+    </section>
+
+    <section class="panel right-panel">
+      <nav class="tabs">
+        <button class="tab active" data-tab="tab-agent">Agent &amp; Bayes</button>
+        <button class="tab" data-tab="tab-search">Search Benchmark</button>
+        <button class="tab" data-tab="tab-local">Hill Climb &amp; GA</button>
+        <button class="tab" data-tab="tab-logic">Logic &amp; FOL</button>
+      </nav>
+
+      <div id="tab-agent" class="tab-body active">
+        <h3>Bayesian Frontier Risk (Module 5)</h3>
+        <div id="bayes-table" class="mini-table"></div>
+        <h3>Agent Reasoning Log</h3>
+        <div id="agent-log" class="log-box"></div>
+      </div>
+
+      <div id="tab-search" class="tab-body">
+        <div class="row-between">
+          <h3>Module 2 &amp; 3 Search Comparison</h3>
+          <button id="btn-bench" class="btn primary">Run Benchmark</button>
+        </div>
+        <p class="hint">Compares all 7 algorithms from Surface Shaft (0,0) to first trapped miner.</p>
+        <div id="bench-results" class="mini-table"></div>
+      </div>
+
+      <div id="tab-local" class="tab-body">
+        <div class="row-between">
+          <h3>Multi-Miner Tour Optimization (Mod 3.4–3.5)</h3>
+          <button id="btn-opt" class="btn primary">Run HC &amp; GA</button>
+        </div>
+        <div id="opt-summary" class="mini-table"></div>
+        <canvas id="ga-chart" width="460" height="220"></canvas>
+      </div>
+
+      <div id="tab-logic" class="tab-body">
+        <h3>FOL Unification Tester (Module 4.8)</h3>
+        <div class="unify-row">
+          <input id="inp-u1" value="Rescue(?x, C_2_3)" />
+          <input id="inp-u2" value="Rescue(Drone1, ?y)" />
+          <button id="btn-unify" class="btn primary">Unify</button>
+        </div>
+        <div id="unify-out" class="code-box"></div>
+
+        <div class="row-between">
+          <h3>Live Forward &amp; Backward Chaining (Mod 4.8–4.9)</h3>
+          <button id="btn-fol" class="btn">Refresh FOL</button>
+        </div>
+        <div id="fol-out" class="code-box"></div>
+
+        <h3>Propositional CNF Knowledge Base (Mod 4.3–4.4)</h3>
+        <div id="kb-out" class="code-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
